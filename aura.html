@@ -1,0 +1,680 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AURA | Timeless Elegance</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        serif: ['Playfair Display', 'serif'],
+                    },
+                    animation: {
+                        'fade-in': 'fadeIn 0.5s ease-out',
+                        'fade-in-up': 'fadeInUp 0.7s ease-out',
+                        'slide-in-right': 'slideInRight 0.3s ease-out',
+                    },
+                    keyframes: {
+                        fadeIn: {
+                            '0%': { opacity: '0' },
+                            '100%': { opacity: '1' },
+                        },
+                        fadeInUp: {
+                            '0%': { opacity: '0', transform: 'translateY(20px)' },
+                            '100%': { opacity: '1', transform: 'translateY(0)' },
+                        },
+                        slideInRight: {
+                            '0%': { transform: 'translateX(100%)' },
+                            '100%': { transform: 'translateX(0)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Custom scrollbar for cart */
+        .scrollbar-hide::-webkit-scrollbar {
+            display: none;
+        }
+        .scrollbar-hide {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        body {
+            -webkit-tap-highlight-color: transparent;
+        }
+    </style>
+</head>
+<body class="bg-white text-gray-900 font-sans antialiased">
+
+    <!-- App Container -->
+    <div id="app" class="flex flex-col min-h-screen relative">
+        
+        <!-- Notification Toast -->
+        <div id="notification" class="fixed bottom-6 right-6 z-50 transform transition-all duration-300 translate-y-20 opacity-0 pointer-events-none">
+            <div class="bg-black text-white px-6 py-4 rounded shadow-2xl flex items-center space-x-3">
+                <div class="bg-green-500 rounded-full p-1">
+                    <i data-lucide="check" class="w-3.5 h-3.5 text-white"></i>
+                </div>
+                <p id="notification-text" class="font-medium text-sm"></p>
+            </div>
+        </div>
+
+        <!-- Cart Drawer Overlay & Sidebar -->
+        <div id="cart-overlay" class="fixed inset-0 bg-black/40 backdrop-blur-sm z-50 transition-opacity duration-300 opacity-0 pointer-events-none" onclick="toggleCart(false)"></div>
+        <div id="cart-drawer" class="fixed top-0 right-0 h-full w-full sm:w-[400px] bg-white z-50 shadow-2xl transform transition-transform duration-300 ease-out translate-x-full flex flex-col">
+            <!-- Cart Content Injected Here -->
+        </div>
+
+        <!-- Navbar -->
+        <nav id="navbar" class="fixed w-full z-40 transition-all duration-300 py-6 bg-transparent">
+            <div class="container mx-auto px-6 flex justify-between items-center">
+                <!-- Mobile Menu Button -->
+                <button class="lg:hidden" onclick="toggleMobileMenu()">
+                    <i data-lucide="menu" class="text-gray-800 w-6 h-6"></i>
+                </button>
+
+                <!-- Logo -->
+                <div onclick="navigate('home')" class="text-2xl font-serif font-bold tracking-widest cursor-pointer text-gray-900 select-none">
+                    AURA
+                </div>
+
+                <!-- Desktop Links -->
+                <div class="hidden lg:flex space-x-8 text-sm font-medium tracking-wide text-gray-600" id="desktop-nav-links">
+                    <!-- Links injected by JS -->
+                </div>
+
+                <!-- Icons -->
+                <div class="flex items-center space-x-6">
+                    <i data-lucide="search" class="w-5 h-5 hidden sm:block cursor-pointer text-gray-600 hover:text-black transition"></i>
+                    <i data-lucide="user" class="w-5 h-5 hidden sm:block cursor-pointer text-gray-600 hover:text-black transition"></i>
+                    <div class="relative cursor-pointer" onclick="toggleCart(true)">
+                        <i data-lucide="shopping-bag" class="w-5 h-5 text-gray-600 hover:text-black transition"></i>
+                        <span id="cart-count" class="absolute -top-2 -right-2 bg-black text-white text-[10px] w-4 h-4 flex items-center justify-center rounded-full hidden">0</span>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Mobile Menu -->
+            <div id="mobile-menu" class="absolute top-full left-0 w-full bg-white shadow-lg py-4 flex-col items-center space-y-4 lg:hidden hidden animate-fade-in border-t border-gray-100">
+                <button onclick="setTab('men'); toggleMobileMenu()" class="text-sm font-medium text-gray-600 hover:text-black">MEN</button>
+                <button onclick="setTab('women'); toggleMobileMenu()" class="text-sm font-medium text-gray-600 hover:text-black">WOMEN</button>
+                <button onclick="navigate('home'); toggleMobileMenu()" class="text-sm font-medium text-gray-600 hover:text-black">COLLECTIONS</button>
+            </div>
+        </nav>
+
+        <!-- Main Content Area -->
+        <main id="main-content" class="flex-grow">
+            <!-- Content injected by JS -->
+        </main>
+
+        <!-- Footer -->
+        <footer id="footer" class="bg-gray-900 text-white pt-16 pb-8">
+            <div class="container mx-auto px-6">
+                <div class="grid grid-cols-1 md:grid-cols-4 gap-12 mb-16">
+                    <div class="space-y-4">
+                        <h3 class="text-2xl font-serif font-bold">AURA</h3>
+                        <p class="text-gray-400 text-sm leading-relaxed">Redefining luxury for the modern era. Sustainable materials, ethical production, timeless design.</p>
+                    </div>
+                    <div>
+                        <h4 class="font-bold mb-6 tracking-wider text-sm">SHOP</h4>
+                        <ul class="space-y-3 text-sm text-gray-400">
+                            <li class="hover:text-white cursor-pointer transition">New Arrivals</li>
+                            <li class="hover:text-white cursor-pointer transition">Men's Collection</li>
+                            <li class="hover:text-white cursor-pointer transition">Women's Collection</li>
+                        </ul>
+                    </div>
+                    <div>
+                        <h4 class="font-bold mb-6 tracking-wider text-sm">SUPPORT</h4>
+                        <ul class="space-y-3 text-sm text-gray-400">
+                            <li class="hover:text-white cursor-pointer transition">Contact Us</li>
+                            <li class="hover:text-white cursor-pointer transition">Shipping & Returns</li>
+                            <li class="hover:text-white cursor-pointer transition">FAQ</li>
+                        </ul>
+                    </div>
+                    <div>
+                        <h4 class="font-bold mb-6 tracking-wider text-sm">STAY CONNECTED</h4>
+                        <p className="text-gray-400 text-sm mb-4">Subscribe for exclusive offers.</p>
+                        <div class="flex border-b border-gray-700 pb-2 mb-6">
+                            <input type="email" placeholder="Your email" class="bg-transparent w-full focus:outline-none text-white placeholder-gray-500 text-sm" />
+                            <button class="text-gray-400 hover:text-white uppercase text-xs font-bold">Join</button>
+                        </div>
+                        <div class="flex space-x-4 text-gray-400">
+                            <i data-lucide="instagram" class="w-5 h-5 hover:text-white cursor-pointer transition"></i>
+                            <i data-lucide="twitter" class="w-5 h-5 hover:text-white cursor-pointer transition"></i>
+                            <i data-lucide="facebook" class="w-5 h-5 hover:text-white cursor-pointer transition"></i>
+                        </div>
+                    </div>
+                </div>
+                <div class="border-t border-gray-800 pt-8 flex flex-col md:flex-row justify-between items-center text-xs text-gray-500">
+                    <p>&copy; 2024 Aura Fashion Store.</p>
+                    <div class="flex space-x-6 mt-4 md:mt-0">
+                        <span class="cursor-pointer hover:text-white">Privacy</span>
+                        <span class="cursor-pointer hover:text-white">Terms</span>
+                    </div>
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <!-- JavaScript Logic -->
+    <script>
+        // --- DATA ---
+        const PRODUCTS = [
+            {
+                id: 1,
+                name: "Merino Wool Overcoat",
+                price: 24500, // INR
+                category: "men",
+                rating: 4.8,
+                image: "https://images.unsplash.com/photo-1507679799987-c73779587ccf?auto=format&fit=crop&q=80&w=800",
+                description: "Hand-finished merino wool coat tailored for a sharp, modern silhouette."
+            },
+            {
+                id: 2,
+                name: "Silk Evening Gown",
+                price: 38000,
+                category: "women",
+                rating: 4.9,
+                image: "https://images.unsplash.com/photo-1595777457583-95e059d581b8?auto=format&fit=crop&q=80&w=800",
+                description: "Flowing silk silhouette suitable for gala events and formal gatherings."
+            },
+            {
+                id: 3,
+                name: "Oxford Cotton Shirt",
+                price: 6500,
+                category: "men",
+                rating: 4.6,
+                image: "https://images.unsplash.com/photo-1596755094514-f87e34085b2c?auto=format&fit=crop&q=80&w=800",
+                description: "Breathable, high-thread-count cotton perfect for business casual."
+            },
+            {
+                id: 4,
+                name: "Structured Blazer",
+                price: 16000,
+                category: "women",
+                rating: 4.7,
+                image: "https://images.unsplash.com/photo-1548624197-2378d5d65fbe?auto=format&fit=crop&q=80&w=800",
+                description: "A versatile blazer that transitions effortlessly from day to night."
+            },
+            {
+                id: 5,
+                name: "Slim Fit Chinos",
+                price: 8500,
+                category: "men",
+                rating: 4.5,
+                image: "https://images.unsplash.com/photo-1624378439575-d8705ad7ae80?auto=format&fit=crop&q=80&w=800",
+                description: "Stretch cotton blend for maximum comfort and style."
+            },
+            {
+                id: 6,
+                name: "Cashmere Turtleneck",
+                price: 12500,
+                category: "women",
+                rating: 4.9,
+                image: "https://images.unsplash.com/photo-1576566588028-4147f3842f27?auto=format&fit=crop&q=80&w=800",
+                description: "Luxuriously soft cashmere sweater for the colder months."
+            },
+            {
+                id: 7,
+                name: "Leather Chelsea Boots",
+                price: 18000,
+                category: "men",
+                rating: 4.8,
+                image: "https://images.unsplash.com/photo-1638247025967-b4e38f787b76?auto=format&fit=crop&q=80&w=800",
+                description: "Full-grain leather boots with durable rubber soles."
+            },
+            {
+                id: 8,
+                name: "Pleated Midi Skirt",
+                price: 10500,
+                category: "women",
+                rating: 4.6,
+                image: "https://images.unsplash.com/photo-1583496661160-fb5886a0aaaa?auto=format&fit=crop&q=80&w=800",
+                description: "Elegant pleated design that adds movement to your step."
+            }
+        ];
+
+        // --- STATE ---
+        const state = {
+            view: 'home', // home, checkout, success
+            activeTab: 'home', // home, men, women
+            cart: [],
+            isMenuOpen: false
+        };
+
+        // --- CORE FUNCTIONS ---
+
+        function init() {
+            renderNavLinks();
+            renderApp();
+            renderCart();
+            window.addEventListener('scroll', handleScroll);
+            lucide.createIcons();
+        }
+
+        function formatPrice(price) {
+            return new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR' }).format(price);
+        }
+
+        function navigate(viewName) {
+            state.view = viewName;
+            state.activeTab = 'home';
+            state.isMenuOpen = false;
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            renderApp();
+            renderNavLinks();
+            toggleFooter(viewName !== 'success');
+        }
+
+        function setTab(tabName) {
+            state.activeTab = tabName;
+            state.view = 'home';
+            renderApp();
+            renderNavLinks();
+            
+            // Scroll to shop section
+            setTimeout(() => {
+                const shopSection = document.getElementById('shop-section');
+                if(shopSection) shopSection.scrollIntoView({ behavior: 'smooth' });
+            }, 100);
+        }
+
+        function toggleFooter(show) {
+            const footer = document.getElementById('footer');
+            footer.style.display = show ? 'block' : 'none';
+        }
+
+        // --- RENDERERS ---
+
+        function renderNavLinks() {
+            const container = document.getElementById('desktop-nav-links');
+            const getClasses = (tab) => `hover:text-black transition cursor-pointer ${state.activeTab === tab ? 'text-black border-b border-black' : ''}`;
+            
+            container.innerHTML = `
+                <button onclick="setTab('men')" class="${getClasses('men')}">MEN</button>
+                <button onclick="setTab('women')" class="${getClasses('women')}">WOMEN</button>
+                <button onclick="navigate('home')" class="hover:text-black transition">COLLECTIONS</button>
+                <button class="hover:text-black transition">JOURNAL</button>
+            `;
+        }
+
+        function renderApp() {
+            const main = document.getElementById('main-content');
+            
+            if (state.view === 'home') {
+                const filteredProducts = state.activeTab === 'home' 
+                    ? PRODUCTS 
+                    : PRODUCTS.filter(p => p.category === state.activeTab);
+
+                let heroHTML = '';
+                if (state.activeTab === 'home') {
+                    heroHTML = `
+                        <div class="relative h-screen w-full overflow-hidden">
+                            <img src="https://images.unsplash.com/photo-1469334031218-e382a71b716b?auto=format&fit=crop&q=80&w=1920" 
+                                class="absolute inset-0 w-full h-full object-cover" alt="Hero">
+                            <div class="absolute inset-0 bg-black/20"></div>
+                            <div class="absolute inset-0 flex flex-col justify-center items-center text-white text-center px-4">
+                                <h2 class="text-sm md:text-base tracking-[0.3em] uppercase mb-4 animate-fade-in-up">New Collection 2024</h2>
+                                <h1 class="text-5xl md:text-7xl font-serif font-bold mb-8 animate-fade-in-up" style="animation-delay: 100ms">Timeless Elegance</h1>
+                                <button onclick="setTab('women')" 
+                                    class="bg-white text-black px-8 py-3 md:px-10 md:py-4 text-sm font-bold tracking-wider hover:bg-black hover:text-white transition-colors duration-300 animate-fade-in-up" 
+                                    style="animation-delay: 200ms">
+                                    DISCOVER NOW
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                }
+
+                const productsHTML = filteredProducts.map(p => `
+                    <div class="group cursor-pointer">
+                        <div class="relative overflow-hidden aspect-[3/4] mb-4 bg-gray-100">
+                            <img src="${p.image}" alt="${p.name}" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" />
+                            <button onclick="addToCart(${p.id})" class="absolute bottom-0 left-0 w-full bg-black text-white py-3 translate-y-full group-hover:translate-y-0 transition-transform duration-300 font-medium text-sm flex justify-center items-center space-x-2">
+                                <i data-lucide="shopping-bag" class="w-4 h-4"></i>
+                                <span>ADD TO CART</span>
+                            </button>
+                            <div class="absolute top-4 right-4 bg-white/90 backdrop-blur rounded-full px-2 py-1 flex items-center space-x-1 shadow-sm">
+                                <i data-lucide="star" class="w-3 h-3 fill-yellow-400 text-yellow-400"></i>
+                                <span class="text-xs font-bold text-gray-800">${p.rating}</span>
+                            </div>
+                        </div>
+                        <div>
+                            <h3 class="text-lg font-medium text-gray-900 group-hover:text-gray-600 transition">${p.name}</h3>
+                            <p class="text-gray-500 text-sm mb-2 capitalize">${p.category}'s Collection</p>
+                            <p class="text-gray-900 font-semibold">${formatPrice(p.price)}</p>
+                        </div>
+                    </div>
+                `).join('');
+
+                const bannerHTML = `
+                    <div class="bg-gray-100 py-24 mb-12">
+                       <div class="container mx-auto px-6 flex flex-col md:flex-row items-center justify-between">
+                          <div class="md:w-1/2 mb-8 md:mb-0 pr-0 md:pr-12">
+                            <h3 class="text-3xl font-serif font-bold mb-4">Sustainable Luxury</h3>
+                            <p class="text-gray-600 leading-relaxed mb-6">
+                              We believe that true style should not come at the cost of the planet. 
+                              Our collections are crafted from ethically sourced materials, ensuring 
+                              that you look good while doing good.
+                            </p>
+                            <button class="text-black font-bold border-b-2 border-black pb-1 hover:text-gray-600 hover:border-gray-600 transition">READ OUR STORY</button>
+                          </div>
+                          <div class="md:w-1/2">
+                            <img src="https://images.unsplash.com/photo-1441984904996-e0b6ba687e04?auto=format&fit=crop&q=80&w=800" alt="Sustainability" class="shadow-xl" />
+                          </div>
+                       </div>
+                    </div>
+                `;
+
+                main.innerHTML = `
+                    ${heroHTML}
+                    <div id="shop-section" class="container mx-auto px-6 ${state.activeTab === 'home' ? 'py-24' : 'pt-32 pb-24'}">
+                        <div class="flex flex-col items-center mb-16">
+                            <h2 class="text-3xl md:text-4xl font-serif font-bold mb-4 uppercase tracking-wider">
+                                ${state.activeTab === 'home' ? 'Curated Selection' : `${state.activeTab}'s Collection`}
+                            </h2>
+                            <div class="w-16 h-1 bg-black"></div>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-x-8 gap-y-12">
+                            ${productsHTML}
+                        </div>
+                    </div>
+                    ${state.activeTab === 'home' ? bannerHTML : ''}
+                `;
+            } else if (state.view === 'checkout') {
+                const total = state.cart.reduce((sum, item) => sum + (item.price * item.qty), 0);
+                const itemsHTML = state.cart.map(item => `
+                    <div class="flex justify-between items-center text-sm">
+                        <div class="flex items-center space-x-3">
+                            <div class="bg-gray-100 rounded w-10 h-10 overflow-hidden">
+                                <img src="${item.image}" alt="" class="w-full h-full object-cover" />
+                            </div>
+                            <div>
+                                <span class="block font-medium">${item.name}</span>
+                                <span class="text-gray-500">Qty: ${item.qty}</span>
+                            </div>
+                        </div>
+                        <span>${formatPrice(item.price * item.qty)}</span>
+                    </div>
+                `).join('');
+
+                main.innerHTML = `
+                    <div class="min-h-screen pt-24 pb-12 bg-gray-50 animate-fade-in">
+                        <div class="container mx-auto px-6 max-w-4xl">
+                            <button onclick="navigate('home')" class="flex items-center text-gray-500 hover:text-black mb-8 transition">
+                                <i data-lucide="arrow-right" class="rotate-180 mr-2 w-4 h-4"></i>
+                                Back to Shop
+                            </button>
+                            <div class="grid md:grid-cols-2 gap-12">
+                                <div class="space-y-8">
+                                    <h2 class="text-2xl font-serif font-bold">Shipping Details</h2>
+                                    <form id="checkout-form" onsubmit="handleOrderSubmit(event)" class="space-y-4">
+                                        <div class="grid grid-cols-2 gap-4">
+                                            <input required placeholder="First Name" class="w-full p-3 bg-white border border-gray-200 focus:outline-none focus:border-black transition" />
+                                            <input required placeholder="Last Name" class="w-full p-3 bg-white border border-gray-200 focus:outline-none focus:border-black transition" />
+                                        </div>
+                                        <input required type="email" placeholder="Email Address" class="w-full p-3 bg-white border border-gray-200 focus:outline-none focus:border-black transition" />
+                                        <input required placeholder="Address" class="w-full p-3 bg-white border border-gray-200 focus:outline-none focus:border-black transition" />
+                                        <div class="grid grid-cols-2 gap-4">
+                                            <input required placeholder="City" class="w-full p-3 bg-white border border-gray-200 focus:outline-none focus:border-black transition" />
+                                            <input required placeholder="Postal Code" class="w-full p-3 bg-white border border-gray-200 focus:outline-none focus:border-black transition" />
+                                        </div>
+                                        <h3 class="text-lg font-bold pt-6">Payment</h3>
+                                        <div class="p-4 border border-gray-200 bg-white rounded flex items-center space-x-3">
+                                            <div class="w-4 h-4 rounded-full border-4 border-black"></div>
+                                            <span>Credit Card</span>
+                                        </div>
+                                        <input required placeholder="Card Number" class="w-full p-3 bg-white border border-gray-200 focus:outline-none focus:border-black transition" />
+                                        <div class="grid grid-cols-2 gap-4">
+                                            <input required placeholder="MM/YY" class="w-full p-3 bg-white border border-gray-200 focus:outline-none focus:border-black transition" />
+                                            <input required placeholder="CVC" class="w-full p-3 bg-white border border-gray-200 focus:outline-none focus:border-black transition" />
+                                        </div>
+                                    </form>
+                                </div>
+                                <div class="bg-white p-8 h-fit shadow-sm border border-gray-100">
+                                    <h2 class="text-xl font-serif font-bold mb-6">Order Summary</h2>
+                                    <div class="space-y-4 mb-6 max-h-60 overflow-y-auto pr-2 custom-scroll">
+                                        ${itemsHTML}
+                                    </div>
+                                    <div class="border-t border-gray-100 pt-4 space-y-2 text-sm">
+                                        <div class="flex justify-between text-gray-600">
+                                            <span>Subtotal</span>
+                                            <span>${formatPrice(total)}</span>
+                                        </div>
+                                        <div class="flex justify-between text-gray-600">
+                                            <span>Shipping</span>
+                                            <span>Free</span>
+                                        </div>
+                                    </div>
+                                    <div class="border-t border-gray-100 pt-4 mt-4 flex justify-between font-bold text-lg">
+                                        <span>Total</span>
+                                        <span>${formatPrice(total)}</span>
+                                    </div>
+                                    <button form="checkout-form" id="pay-btn" class="w-full mt-8 bg-black text-white py-4 font-bold tracking-widest hover:bg-gray-800 transition flex justify-center items-center">
+                                        PAY NOW
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            } else if (state.view === 'success') {
+                main.innerHTML = `
+                    <div class="min-h-screen flex items-center justify-center bg-white px-4">
+                        <div class="text-center animate-fade-in-up max-w-lg">
+                            <div class="w-20 h-20 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-6">
+                                <i data-lucide="check" class="w-10 h-10 text-green-600"></i>
+                            </div>
+                            <h1 class="text-4xl font-serif font-bold mb-4">Thank You</h1>
+                            <p class="text-gray-600 mb-8">Your order has been placed successfully. You will receive an email confirmation shortly.</p>
+                            <button onclick="navigate('home')" class="bg-black text-white px-10 py-4 font-bold tracking-widest hover:bg-gray-800 transition">
+                                CONTINUE SHOPPING
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }
+            
+            lucide.createIcons();
+        }
+
+        function renderCart() {
+            const drawer = document.getElementById('cart-drawer');
+            const overlay = document.getElementById('cart-overlay');
+            const countBadge = document.getElementById('cart-count');
+            
+            // Update Drawer Visibility
+            if (state.isCartOpen) {
+                drawer.classList.remove('translate-x-full');
+                drawer.classList.add('translate-x-0');
+                overlay.classList.remove('opacity-0', 'pointer-events-none');
+                overlay.classList.add('opacity-100');
+            } else {
+                drawer.classList.add('translate-x-full');
+                drawer.classList.remove('translate-x-0');
+                overlay.classList.add('opacity-0', 'pointer-events-none');
+                overlay.classList.remove('opacity-100');
+            }
+
+            // Update Count
+            const totalItems = state.cart.reduce((acc, item) => acc + item.qty, 0);
+            if (totalItems > 0) {
+                countBadge.textContent = totalItems;
+                countBadge.classList.remove('hidden');
+            } else {
+                countBadge.classList.add('hidden');
+            }
+
+            // Render Content
+            const total = state.cart.reduce((sum, item) => sum + (item.price * item.qty), 0);
+            
+            let cartContentHTML = '';
+            
+            if (state.cart.length === 0) {
+                cartContentHTML = `
+                    <div class="h-full flex flex-col items-center justify-center text-gray-500 space-y-4">
+                        <i data-lucide="shopping-bag" class="w-12 h-12 text-gray-300"></i>
+                        <p>Your bag is empty.</p>
+                        <button onclick="toggleCart(false)" class="text-black font-medium underline">Continue Shopping</button>
+                    </div>
+                `;
+            } else {
+                const itemsHTML = state.cart.map(item => `
+                    <div class="flex space-x-4 animate-fade-in">
+                        <img src="${item.image}" alt="${item.name}" class="w-20 h-24 object-cover rounded-sm bg-gray-100" />
+                        <div class="flex-1 flex flex-col justify-between py-1">
+                            <div>
+                                <h3 class="font-medium text-gray-900 line-clamp-1">${item.name}</h3>
+                                <p class="text-sm text-gray-500">${formatPrice(item.price)}</p>
+                            </div>
+                            <div class="flex items-center justify-between mt-2">
+                                <div class="flex items-center border border-gray-200 rounded-sm">
+                                    <button onclick="updateQty(${item.id}, -1)" class="p-1 hover:bg-gray-100 text-gray-500"><i data-lucide="minus" class="w-3 h-3"></i></button>
+                                    <span class="w-8 text-center text-sm font-medium">${item.qty}</span>
+                                    <button onclick="updateQty(${item.id}, 1)" class="p-1 hover:bg-gray-100 text-gray-500"><i data-lucide="plus" class="w-3 h-3"></i></button>
+                                </div>
+                                <button onclick="removeFromCart(${item.id})" class="text-gray-400 hover:text-red-500 transition">
+                                    <i data-lucide="trash-2" class="w-4 h-4"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `).join('');
+
+                cartContentHTML = `
+                    <div class="flex-1 overflow-y-auto p-6 space-y-6 scrollbar-hide">
+                        ${itemsHTML}
+                    </div>
+                    <div class="p-6 bg-gray-50 border-t border-gray-100">
+                        <div class="flex justify-between items-center mb-4">
+                            <span class="text-gray-600">Subtotal</span>
+                            <span class="font-bold text-xl font-serif">${formatPrice(total)}</span>
+                        </div>
+                        <p class="text-xs text-gray-400 mb-6 text-center">Shipping and taxes calculated at checkout.</p>
+                        <button onclick="toggleCart(false); navigate('checkout')" class="w-full bg-black text-white py-4 font-bold tracking-widest hover:bg-gray-800 transition flex items-center justify-center space-x-2">
+                            <span>CHECKOUT</span>
+                            <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                `;
+            }
+
+            drawer.innerHTML = `
+                <div class="p-6 flex items-center justify-between border-b border-gray-100">
+                    <h2 class="text-xl font-serif font-bold">Shopping Bag (${state.cart.length})</h2>
+                    <button onclick="toggleCart(false)" class="p-2 hover:bg-gray-100 rounded-full transition">
+                        <i data-lucide="x" class="w-6 h-6 text-gray-500"></i>
+                    </button>
+                </div>
+                ${cartContentHTML}
+            `;
+            lucide.createIcons();
+        }
+
+        // --- INTERACTION ---
+
+        function toggleCart(isOpen) {
+            state.isCartOpen = isOpen;
+            renderCart();
+        }
+
+        function toggleMobileMenu() {
+            const menu = document.getElementById('mobile-menu');
+            if (menu.classList.contains('hidden')) {
+                menu.classList.remove('hidden');
+                menu.classList.add('flex');
+            } else {
+                menu.classList.add('hidden');
+                menu.classList.remove('flex');
+            }
+        }
+
+        function handleScroll() {
+            const nav = document.getElementById('navbar');
+            if (window.scrollY > 50) {
+                nav.classList.add('bg-white/90', 'backdrop-blur-md', 'shadow-sm', 'py-4');
+                nav.classList.remove('py-6', 'bg-transparent');
+            } else {
+                nav.classList.remove('bg-white/90', 'backdrop-blur-md', 'shadow-sm', 'py-4');
+                nav.classList.add('py-6', 'bg-transparent');
+            }
+        }
+
+        function addToCart(productId) {
+            const product = PRODUCTS.find(p => p.id === productId);
+            const existing = state.cart.find(item => item.id === productId);
+            
+            if (existing) {
+                existing.qty += 1;
+            } else {
+                state.cart.push({ ...product, qty: 1 });
+            }
+            
+            renderCart();
+            toggleCart(true);
+            showNotification(`Added ${product.name} to bag`);
+        }
+
+        function removeFromCart(productId) {
+            state.cart = state.cart.filter(item => item.id !== productId);
+            renderCart();
+        }
+
+        function updateQty(productId, delta) {
+            const item = state.cart.find(item => item.id === productId);
+            if (item) {
+                item.qty = Math.max(1, item.qty + delta);
+                renderCart();
+            }
+        }
+
+        function showNotification(msg) {
+            const notif = document.getElementById('notification');
+            const text = document.getElementById('notification-text');
+            text.textContent = msg;
+            
+            notif.classList.remove('translate-y-20', 'opacity-0');
+            setTimeout(() => {
+                notif.classList.add('translate-y-20', 'opacity-0');
+            }, 3000);
+        }
+
+        function handleOrderSubmit(e) {
+            e.preventDefault();
+            const btn = document.getElementById('pay-btn');
+            btn.innerHTML = '<div class="w-6 h-6 border-2 border-white border-t-transparent rounded-full animate-spin"></div>';
+            btn.disabled = true;
+            
+            setTimeout(() => {
+                state.cart = [];
+                state.view = 'success';
+                toggleFooter(false);
+                renderApp();
+                renderCart(); // Reset badge
+                window.scrollTo(0,0);
+            }, 2000);
+        }
+
+        // Initialize
+        init();
+
+    </script>
+</body>
+</html>
